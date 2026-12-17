@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Criar evento — VlopEvent</title>
+    <link rel="stylesheet" href="assets/css/theme.css"><link rel="stylesheet" href="assets/css/sala_base.css"><link rel="stylesheet" href="assets/css/painel_base.css"><link rel="stylesheet" href="assets/css/gerar_sala.css"><link rel="stylesheet" href="assets/phosphor/style.css"><link rel="stylesheet" href="assets/css/demo.css">
+</head>
+<body class="room-page page-inicio">
+<p class="demo-banner">Esta é uma demonstração visual do VlopEvent. Algumas funcionalidades dependem do servidor e do banco de dados da aplicação original.</p>
+<div class="room-layout">
+<aside class="room-sidebar" id="room-sidebar"><a class="brand-link" href="index.html"><img class="brand-mark" src="assets/images/logo-vlpevent.png" alt="VlopEvent"></a><div class="sidebar-room"><span>PAINEL</span><strong>Meu Painel</strong></div><nav class="room-nav"><a href="painel.html"><i class="ph ph-house"></i>Início</a><a class="active" href="meus-eventos.html"><i class="ph ph-squares-four"></i>Meus Eventos</a></nav></aside>
+<main class="room-main"><header class="room-header"><button class="sidebar-toggle" id="sidebar-toggle" aria-label="Abrir menu lateral">☰</button><div class="header-account"><span class="header-account-name">organizadora.demo</span></div></header>
+<div class="room-content">
+    <header class="page-header"><p class="eyebrow">NOVA SALA</p><h1>Criar evento</h1><p>Estruture os dados principais da próxima atividade.</p></header>
+    <section class="demo-card">
+        <form class="demo-form" action="#" onsubmit="return false">
+            <label for="nome">Nome do evento</label><input id="nome" value="Encontro de Tecnologia" readonly>
+            <label for="data">Data</label><input id="data" value="26/12/2026" readonly>
+            <label for="tipo">Tipo</label><select id="tipo"><option>Geral</option><option>Corporativo</option><option>Acadêmico</option></select>
+            <label for="descricao">Descrição</label><textarea id="descricao" readonly>Compartilhamento de ideias, palestras e integração da comunidade.</textarea>
+            <button class="button-primary" type="button" data-demo-backend>Criar sala</button>
+            <p class="demo-notice" id="demo-status" hidden></p>
+        </form>
+    </section>
+</div></main></div>
+<script src="assets/js/demo.js"></script>
+</body></html>

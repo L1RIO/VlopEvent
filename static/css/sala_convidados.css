@@ -1,0 +1,97 @@
+/* Sala Convidados — refined */
+.room-convidados .content-card {
+    padding: var(--space-lg);
+}
+
+.room-convidados .section-heading {
+    margin-bottom: var(--space-lg);
+}
+
+.room-convidados .section-heading h2 {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    color: var(--text);
+}
+
+.room-convidados .search-form input {
+    border-radius: var(--radius-full);
+    padding: 0.5rem 1rem;
+}
+
+.room-convidados .search-form button {
+    border-radius: var(--radius-full);
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: var(--sidebar-text);
+}
+
+.room-convidados .search-form button:hover {
+    background: var(--accent-hover);
+}
+
+.room-convidados .participant-list {
+    gap: 0;
+}
+
+.room-convidados .participant {
+    min-height: 72px;
+    padding: var(--space-md) 0;
+    border-bottom: 1px solid var(--border);
+    transition: background-color 140ms ease;
+}
+
+.room-convidados .participant:hover {
+    background: var(--surface-alt);
+}
+
+.room-convidados .participant:last-child {
+    border-bottom: 0;
+}
+
+.room-convidados .participant form {
+    margin: 0;
+}
+
+.room-convidados .participant form button {
+    padding: 0.4rem 0.7rem;
+    font-size: var(--text-xs);
+    border-radius: var(--radius-sm);
+}
+
+.room-convidados .avatar-placeholder {
+    color: var(--accent);
+    font-weight: 700;
+    background: var(--accent-light);
+}
+
+.room-convidados .empty-state {
+    padding: var(--space-xl);
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-alt);
+    color: var(--muted-text);
+}
+
+@media (max-width: 680px) {
+    .room-convidados .participant {
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    .room-convidados .participant-info {
+        min-width: calc(100% - 4rem);
+    }
+    .room-convidados .participant form {
+        margin-left: 3.7rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Crie sua sala de evento no Gestão de Eventos e gere o convite para compartilhar com os convidados.">
+    <title>Gerador de Sala | Gestão de Eventos</title>
+    <link rel="stylesheet" href="/static/css/theme.css">
+    <link rel="stylesheet" href="/static/css/gerar_sala.css">
+    <link rel="stylesheet" href="/static/phosphor/style.css">
+    <script src="/static/js/theme.js" defer></script>
+    <script src="/static/js/icon-config.js" defer></script>
+    <script src="/static/js/icons.js" defer></script>
+</head>
+<body class="page-gerar-sala">
+    <main>
+        <header class="gerar-header">
+            <a href="/" class="gerar-voltar" aria-label="Voltar à página inicial"><i class="ph ph-arrow-left" aria-hidden="true"></i> Voltar</a>
+            <div>
+                <p class="eyebrow">GESTÃO DE EVENTOS</p>
+                <h1>Gerador de Sala</h1>
+                <p>Preencha os dados do evento. Sua sala será criada e o convite gerado para você compartilhar.</p>
+            </div>
+        </header>
+
+        {% if error %}
+        <p role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form action="/eventos" method="post" class="gerar-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <fieldset class="gerar-fieldset">
+                <legend>Dados do evento</legend>
+
+                <label for="nome">Nome do evento <span class="obrigatorio">*</span></label>
+                <input
+                    type="text"
+                    id="nome"
+                    name="nome"
+                    maxlength="80"
+                    value="{{ values.nome or '' }}"
+                    placeholder="Ex: Nosso casamento"
+                    required
+                >
+
+                <label for="tipo-evento">Tipo de evento</label>
+                <select id="tipo-evento" name="tipo_evento">
+                    <option value="Casamento" {% if values.tipo_evento == "Casamento" %}selected{% endif %}>Casamento</option>
+                    <option value="Aniversário" {% if values.tipo_evento == "Aniversário" %}selected{% endif %}>Aniversário</option>
+                    <option value="Reunião" {% if values.tipo_evento == "Reunião" %}selected{% endif %}>Reunião</option>
+                    <option value="Outros" {% if values.tipo_evento == "Outros" or not values.tipo_evento %}selected{% endif %}>Outros</option>
+                </select>
+
+                <label for="data-evento">Data do evento</label>
+                <input
+                    type="date"
+                    id="data-evento"
+                    name="data_evento"
+                    value="{{ values.data_evento or '' }}"
+                >
+
+                <label for="descricao">Descrição do evento</label>
+                <textarea
+                    id="descricao"
+                    name="descricao"
+                    maxlength="1000"
+                    rows="4"
+                    placeholder="Detalhes sobre o evento...">{{ values.descricao or '' }}</textarea>
+
+                <label for="responsavel">Nome do organizador <span class="obrigatorio">*</span></label>
+                <input
+                    type="text"
+                    id="responsavel"
+                    name="responsavel"
+                    maxlength="60"
+                    value="{{ values.responsavel or '' }}"
+                    placeholder="Ex: Maria Silva"
+                    required
+                >
+            </fieldset>
+
+            <fieldset class="gerar-fieldset">
+                <legend>Acesso à sala dos convidados</legend>
+
+                <label for="privacidade">Tipo de acesso</label>
+                <select id="privacidade" name="privacidade">
+                    <option value="privada" {% if values.privacidade != "link" %}selected{% endif %}>Privado (código e senha opcional)</option>
+                    <option value="link" {% if values.privacidade == "link" %}selected{% endif %}>Por convite (acesso pelo link)</option>
+                </select>
+
+                <label for="senha">Senha de acesso dos convidados (opcional)</label>
+                <input
+                    type="password"
+                    id="senha"
+                    name="senha"
+                    minlength="4"
+                    placeholder="Defina uma senha para os convidados entrarem na sala"
+                >
+                <small>Opcional. Esta senha é apenas para os convidados e deve ser diferente da sua senha administrativa.</small>
+            </fieldset>
+
+            <fieldset class="gerar-fieldset">
+                <legend>Credenciais da organizadora (acesso administrativo)</legend>
+
+                <label for="admin-usuario">Seu usuário ou e-mail de acesso <span class="obrigatorio">*</span></label>
+                <input
+                    type="text"
+                    id="admin-usuario"
+                    name="admin_usuario"
+                    maxlength="254"
+                    autocomplete="username"
+                    placeholder="Ex: maria.silva ou maria@email.com"
+                    required
+                >
+                <small>Usado para entrar na plataforma e gerenciar sua sala (papel DONO/ADM).</small>
+
+                <label for="admin-senha">Senha administrativa <span class="obrigatorio">*</span></label>
+                <input
+                    type="password"
+                    id="admin-senha"
+                    name="admin_senha"
+                    minlength="10"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    placeholder="Mínimo de 10 caracteres"
+                    required
+                >
+
+                <label for="admin-confirmar-senha">Confirmar senha administrativa <span class="obrigatorio">*</span></label>
+                <input
+                    type="password"
+                    id="admin-confirmar-senha"
+                    name="admin_confirmar_senha"
+                    minlength="10"
+                    maxlength="128"
+                    autocomplete="new-password"
+                    placeholder="Repita a senha administrativa"
+                    required
+                >
+            </fieldset>
+
+            <div class="gerar-actions">
+                <button type="submit" class="btn-gerar">Gerar minha sala</button>
+            </div>
+        </form>
+
+        <p class="gerar-voltar-link"><a href="/">Voltar à página inicial</a></p>
+    </main>
+</body>
+</html>

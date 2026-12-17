@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convite criado | VlopEvent</title>
+    <link rel="stylesheet" href="/static/css/theme.css">
+    <link rel="stylesheet" href="/static/css/convite_criado.css">
+    <link rel="stylesheet" href="/static/phosphor/style.css">
+    <script src="/static/js/theme.js" defer></script>
+</head>
+<body class="page-convite-criado">
+    <main class="page-content">
+        <header class="page-header">
+            <p class="eyebrow">VLOPEVENT</p>
+            <h1>Sala criada com sucesso</h1>
+            <p>Seu evento está pronto. Compartilhe o link e o código com os convidados.</p>
+        </header>
+
+        {% if error %}
+        <p class="alert alert-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <div class="content-card convite-card">
+            <div class="convite-head">
+                <div>
+                    <p class="eyebrow">SEU EVENTO</p>
+                    <h2>{{ room.name }}</h2>
+                    {% if room.tipo_evento %}<p class="convite-tipo">{{ room.tipo_evento }}</p>{% endif %}
+                    {% if room.event_date %}<p class="convite-data">{{ room.event_date }}</p>{% endif %}
+                </div>
+            </div>
+
+            <p>{{ room.description or "Convite para participar da sala do evento." }}</p>
+
+            <div class="convite-dados">
+                <div class="dado">
+                    <p class="dado-label">Link de acesso</p>
+                    <div class="dado-valor">
+                        <input id="link-convite" type="url" value="{{ invite_url }}" readonly>
+                        <button type="button" class="btn-copiar" data-target="link-convite">Copiar</button>
+                    </div>
+                    <p class="dado-dica">Envie este link para os convidados acessarem a sala.</p>
+                </div>
+                <div class="dado">
+                    <p class="dado-label">Código de acesso</p>
+                    <div class="dado-valor">
+                        <input id="codigo-convite" type="text" value="{{ room.access_code }}" readonly>
+                        <button type="button" class="btn-copiar" data-target="codigo-convite">Copiar</button>
+                    </div>
+                    <p class="dado-dica">Informe este código na entrada da sala (ou a senha, se configurada).</p>
+                </div>
+            </div>
+
+            <div class="convite-qr">
+                <img src="{{ qr_url }}" alt="QR Code do convite" class="qr-img">
+                <p class="qr-legenda">Leia com a câmera do celular para abrir o link do evento</p>
+            </div>
+
+            <div class="convite-acoes">
+                <a href="{{ whatsapp_url }}" target="_blank" rel="noopener" class="btn-whatsapp">
+                    <i class="ph ph-whatsapp-logo" aria-hidden="true"></i> Compartilhar no WhatsApp
+                </a>
+                <a href="/salas/{{ room.id }}/evento" class="btn-secondary">Ir para a sala</a>
+            </div>
+        </div>
+
+        {% if not public_base_url_set %}
+        <p class="convite-nota">
+            O link usa o endereço público configurado no sistema. Certifique-se de que o
+            <code>PUBLIC_BASE_URL</code> esteja definido para que o QR Code funcione fora do localhost.
+        </p>
+        {% endif %}
+
+        <script>
+            (() => {
+                document.querySelectorAll('.btn-copiar').forEach(button => {
+                    button.addEventListener('click', () => {
+                        const target = document.getElementById(button.dataset.target);
+                        if (!target) return;
+                        target.select();
+                        try {
+                            document.execCommand('copy');
+                        } catch (_) {
+                            navigator.clipboard.writeText(target.value);
+                        }
+                        const original = button.textContent;
+                        button.textContent = 'Copiado';
+                        setTimeout(() => { button.textContent = original; }, 1500);
+                    });
+                });
+            })();
+        </script>
+
+        <p class="page-link"><a href="/">Voltar à página inicial</a></p>
+    </main>
+</body>
+</html>

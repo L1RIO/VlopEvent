@@ -1,0 +1,296 @@
+{% extends "sala_base.html" %}
+
+{% block title %}Localização do evento - {{ room.name }}{% endblock %}
+{% block page_heading %}Localização do evento{% endblock %}
+{% block page_description %}Informe o endereço do evento para visualizar sua localização no mapa.{% endblock %}
+
+{% block content %}
+<section class="content-card localizacao-header-card">
+    <h2>Localização do evento</h2>
+    <p>Informe o endereço do evento para visualizar sua localização no mapa.</p>
+
+    <div class="form-endereco">
+        <input type="text" id="endereco-evento" placeholder="Digite o endereço completo do evento." value="{{ location.address if location else '' }}">
+        <button type="button" id="btn-buscar">Buscar endereço</button>
+    </div>
+
+    <div id="map-mensagem" class="map-mensagem" hidden></div>
+
+    <div class="map-container" id="map-container">
+        <div id="map"></div>
+        <div class="map-loading" id="map-loading">Carregando mapa…</div>
+        <div class="map-error" id="map-error" hidden>
+            <p>Não foi possível carregar o mapa.</p>
+            <button class="button-secondary" id="btn-retry-mapa">Tentar novamente</button>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (() => {
+        const roomId = document.body.dataset.roomId;
+        const csrfToken = '{{ csrf_token }}';
+        const tileUrl = {{ tile_url | tojson }};
+        const tileAttribution = {{ tile_attribution | tojson }};
+
+        const inputEndereco = document.getElementById('endereco-evento');
+        const btnBuscar = document.getElementById('btn-buscar');
+        const mapEl = document.getElementById('map');
+        const mapLoading = document.getElementById('map-loading');
+        const mapError = document.getElementById('map-error');
+        const btnRetry = document.getElementById('btn-retry-mapa');
+        const msgEl = document.getElementById('map-mensagem');
+
+        let map = null;
+        let marker = null;
+        let leafletReady = false;
+        let loadFailed = false;
+        let leafletPromise = null;
+        let leafletResolve = null;
+        let leafletScriptEl = null;
+        let leafletStyleEl = null;
+        let lastLat = null;
+        let lastLng = null;
+        let lastIntent = '';
+
+        function mostrarMensagem(texto) {
+            msgEl.textContent = texto;
+            msgEl.hidden = false;
+        }
+        function esconderMensagem() {
+            msgEl.hidden = true;
+        }
+        function showLoading() {
+            mapLoading.hidden = false;
+            mapError.hidden = true;
+            mapError.style.display = 'none';
+            mapEl.style.display = 'none';
+        }
+        function showError() {
+            mapLoading.hidden = true;
+            mapError.hidden = false;
+            mapError.style.display = 'block';
+            mapEl.style.display = 'none';
+        }
+        function showMap() {
+            mapLoading.hidden = true;
+            mapError.hidden = true;
+            mapError.style.display = 'none';
+            mapEl.style.display = 'block';
+        }
+
+        function criarMapa(lat, lng) {
+            showMap();
+            if (!map) {
+                map = L.map(mapEl, { center: [lat, lng], zoom: 15, zoomControl: true, attributionControl: true });
+                L.tileLayer(tileUrl, { attribution: tileAttribution, maxZoom: 19 }).addTo(map);
+            } else {
+                map.setView([lat, lng], 15);
+            }
+            if (marker) {
+                marker.setLatLng([lat, lng]);
+            } else {
+                marker = L.marker([lat, lng], { title: 'Local do evento', draggable: true }).addTo(map);
+                marker.on('dragend', (e) => {
+                    const pos = e.target.getLatLng();
+                    lastLat = pos.lat;
+                    lastLng = pos.lng;
+                    inputEndereco.value = '';
+                    salvarEndereco('', pos.lat, pos.lng);
+                });
+            }
+        }
+
+        function mensagemDeFalha(tipo) {
+            if (tipo === 'rede' || tipo === 'timeout') return 'Falha de rede ao carregar o Leaflet. Verifique a conexão e tente novamente.';
+            if (tipo === 'nao-pronto') return 'O Leaflet foi carregado, mas o mapa não pôde ser inicializado. Tente novamente.';
+            return 'Não foi possível carregar o mapa. Tente novamente.';
+        }
+
+        function concluirCarregamento() {
+            if (!leafletResolve) return;
+            leafletReady = true;
+            loadFailed = false;
+            const resolve = leafletResolve; leafletResolve = null;
+            resolve(true);
+        }
+
+        function falharCarregamento(tipo) {
+            if (!leafletResolve) return;
+            leafletReady = false;
+            loadFailed = true;
+            const resolve = leafletResolve; leafletResolve = null;
+            showError();
+            mostrarMensagem(mensagemDeFalha(tipo));
+            resolve(false);
+        }
+
+        function reiniciarCarregamento() {
+            leafletReady = false;
+            loadFailed = false;
+            leafletPromise = null;
+            leafletResolve = null;
+            if (leafletScriptEl) { leafletScriptEl.remove(); leafletScriptEl = null; }
+            if (leafletStyleEl) { leafletStyleEl.remove(); leafletStyleEl = null; }
+            if (map) { map.remove(); map = null; marker = null; }
+        }
+
+        function leafletDisponivel() {
+            return typeof L === 'object' && typeof L.map === 'function' && typeof L.tileLayer === 'function' && typeof L.marker === 'function';
+        }
+
+        function carregarLeaflet() {
+            if (leafletReady && leafletDisponivel()) return Promise.resolve(true);
+            if (leafletPromise && !loadFailed) return leafletPromise;
+            if (leafletPromise && loadFailed) reiniciarCarregamento();
+            showLoading();
+            leafletPromise = new Promise((resolve) => { leafletResolve = resolve; });
+
+            // Carrega CSS do Leaflet
+            leafletStyleEl = document.createElement('link');
+            leafletStyleEl.rel = 'stylesheet';
+            leafletStyleEl.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+            leafletStyleEl.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+            leafletStyleEl.crossOrigin = 'anonymous';
+            document.head.appendChild(leafletStyleEl);
+
+            // Carrega JS do Leaflet
+            leafletScriptEl = document.createElement('script');
+            leafletScriptEl.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+            leafletScriptEl.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+            leafletScriptEl.crossOrigin = 'anonymous';
+            leafletScriptEl.onload = () => {
+                if (leafletDisponivel()) concluirCarregamento();
+                else falharCarregamento('nao-pronto');
+            };
+            leafletScriptEl.onerror = () => falharCarregamento('rede');
+            document.head.appendChild(leafletScriptEl);
+
+            setTimeout(() => {
+                if (!leafletReady) falharCarregamento('timeout');
+            }, 10000);
+
+            return leafletPromise;
+        }
+
+        async function inicializarMapa(lat, lng) {
+            lastIntent = 'coords';
+            lastLat = lat;
+            lastLng = lng;
+            const ok = await carregarLeaflet();
+            if (!ok) return;
+            if (!leafletDisponivel()) {
+                showError();
+                mostrarMensagem(mensagemDeFalha('nao-pronto'));
+                return;
+            }
+            try {
+                criarMapa(lat, lng);
+            } catch (e) {
+                showError();
+                mostrarMensagem(mensagemDeFalha('nao-pronto'));
+            }
+        }
+
+        async function salvarEndereco(address, lat, lng) {
+            const body = new URLSearchParams();
+            body.append('endereco', address);
+            body.append('latitude', lat);
+            body.append('longitude', lng);
+            body.append('csrf_token', csrfToken);
+            try {
+                const resp = await fetch(`/salas/${roomId}/localizacao/definir`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body,
+                });
+                if (!resp.ok) {
+                    if (resp.status === 403) {
+                        mostrarMensagem('Sem permissão para salvar a localização.');
+                    } else if (resp.status === 400) {
+                        mostrarMensagem('Dados inválidos para salvar a localização.');
+                    } else {
+                        mostrarMensagem('Falha ao salvar a localização. Tente novamente.');
+                    }
+                } else {
+                    mostrarMensagem('Localização salva com sucesso.');
+                    setTimeout(esconderMensagem, 3000);
+                }
+            } catch (e) {
+                mostrarMensagem('Erro de rede ao salvar a localização. Verifique a conexão e tente novamente.');
+            }
+        }
+
+        async function buscarEndereco() {
+            const address = inputEndereco.value.trim();
+            if (!address) { mostrarMensagem('Digite um endereço.'); return; }
+            lastIntent = 'search';
+            esconderMensagem();
+            const ok = await carregarLeaflet();
+            if (!ok) return;
+            if (!leafletDisponivel()) {
+                showError();
+                mostrarMensagem(mensagemDeFalha('nao-pronto'));
+                return;
+            }
+            try {
+                const resp = await fetch(`/api/nominatim/search?q=${encodeURIComponent(address)}&limit=1`);
+                if (!resp.ok) {
+                    if (resp.status === 429) throw new Error('rate_limit');
+                    if (resp.status === 504) throw new Error('timeout');
+                    if (resp.status >= 500) throw new Error('indisponivel');
+                    throw new Error('erro');
+                }
+                const data = await resp.json();
+                if (!data.results || data.results.length === 0) {
+                    showError();
+                    mostrarMensagem('Endereço não encontrado. Tente outro endereço.');
+                    return;
+                }
+                const result = data.results[0];
+                const lat = result.lat;
+                const lng = result.lon;
+                lastLat = lat;
+                lastLng = lng;
+                if (!map) { await inicializarMapa(lat, lng); }
+                else { criarMapa(lat, lng); map.setView([lat, lng], 15); }
+                salvarEndereco(address, lat, lng);
+                esconderMensagem();
+            } catch (e) {
+                showError();
+                let msg = 'Falha ao buscar endereço. Tente novamente.';
+                if (e.message === 'rate_limit') msg = 'Limite de consultas do serviço de mapas excedido. Aguarde alguns segundos e tente novamente.';
+                else if (e.message === 'timeout') msg = 'Tempo esgotado ao buscar endereço. Tente novamente.';
+                else if (e.message === 'indisponivel') msg = 'Serviço de mapas indisponível no momento. Tente novamente mais tarde.';
+                mostrarMensagem(msg);
+            }
+        }
+
+        btnBuscar.addEventListener('click', buscarEndereco);
+        inputEndereco.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); buscarEndereco(); } });
+        if (btnRetry) btnRetry.addEventListener('click', () => {
+            reiniciarCarregamento();
+            const enderecoAtual = inputEndereco.value.trim();
+            if (lastIntent === 'search' && enderecoAtual) { buscarEndereco(); return; }
+            if (lastLat !== null && lastLng !== null) { inicializarMapa(lastLat, lastLng); return; }
+            if (enderecoAtual) { buscarEndereco(); return; }
+            const lat = {{ location.latitude | tojson if location else 'null' }};
+            const lng = {{ location.longitude | tojson if location else 'null' }};
+            if (lat !== null && lng !== null) { inicializarMapa(lat, lng); return; }
+            showError();
+            mostrarMensagem('Informe o endereço do evento e clique em Buscar endereço para carregar o mapa.');
+        });
+
+        const latInicial = {{ location.latitude | tojson if location else 'null' }};
+        const lngInicial = {{ location.longitude | tojson if location else 'null' }};
+        if (latInicial !== null && lngInicial !== null) {
+            inicializarMapa(latInicial, lngInicial);
+        } else {
+            mapLoading.hidden = true; mapError.hidden = true; mapEl.style.display = 'none';
+            mostrarMensagem('Informe o endereço do evento e clique em Buscar endereço para carregar o mapa.');
+        }
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convite ADM criado | VlopEvent</title>
+    <link rel="stylesheet" href="/static/css/theme.css">
+    <link rel="stylesheet" href="/static/css/ativacao_criada.css">
+    <script src="/static/js/theme.js" defer></script>
+    <script src="/static/js/icon-config.js" defer></script>
+    <script src="/static/js/icons.js" defer></script>
+</head>
+<body class="page-ativacao-criada">
+    <main class="auth-card">
+        <div class="auth-header">
+            <img class="auth-logo" src="/static/images/logo-vlpevent.png" alt="VlopEvent" aria-hidden="true">
+            <h1>Ativação ADM criada</h1>
+            <p>Envie o link e o código separadamente para a pessoa convidada.</p>
+        </div>
+
+        <div class="alert alert-info">
+            <p>O link pode ser usado uma vez e expira em 24 horas. O código não será exibido novamente.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="activation-link">Link de ativação</label>
+            <input id="activation-link" type="url" value="{{ activation_url }}" readonly>
+        </div>
+
+        <div class="activation-code">
+            <strong>Código de ativação:</strong>
+            <code>{{ activation_code }}</code>
+        </div>
+
+        <p class="auth-subtitle">Depois da ativação, a pessoa escolherá o próprio usuário e senha.</p>
+
+        <p class="auth-link"><a href="/salas/{{ room_id }}/convidados">Voltar aos participantes</a></p>
+    </main>
+</body>
+</html>

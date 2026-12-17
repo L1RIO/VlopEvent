@@ -1,0 +1,31 @@
+{% extends "sala_base.html" %}
+
+{% block title %}Meu perfil - {{ room.name }}{% endblock %}
+{% block page_heading %}Meu perfil{% endblock %}
+{% block page_description %}Sua identificação e foto nesta sala.{% endblock %}
+
+{% block content %}
+<section class="content-card profile-card">
+    {% if member.avatar_filename %}
+    <img
+        class="profile-avatar"
+        src="/salas/{{ room.id }}/participantes/{{ member.id }}/foto"
+        alt="Foto de perfil de {{ member.display_name }}"
+    >
+    {% else %}
+    <span class="profile-avatar avatar-placeholder" aria-hidden="true">{{ member.display_name[:1] }}</span>
+    {% endif %}
+    <h2>{{ member.display_name }}</h2>
+    <p>
+        {% if member.role == "owner" %}Dono da sala
+        {% elif member.role == "admin" %}Administrador (ADM)
+        {% else %}Convidado{% endif %}
+    </p>
+    <form action="/salas/{{ room.id }}/perfil/foto" method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="imagem-perfil">Foto de perfil JPG, PNG ou WEBP (até 8 MB)</label>
+        <input type="file" id="imagem-perfil" name="imagem" accept="image/jpeg,image/png,image/webp" required>
+        <button type="submit">Salvar foto de perfil</button>
+    </form>
+</section>
+{% endblock %}

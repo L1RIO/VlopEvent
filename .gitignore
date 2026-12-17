@@ -1,0 +1,32 @@
+
+# Banco de dados
+database/*.sqlite3
+database/*.db
+
+# Arquivos temporários do Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Configurações locais
+.vscode/
+
+# Ambientes virtuais
+venv/
+.venv/
+
+# Variáveis de ambiente
+.env
+
+# Arquivos privados e dados locais
+.env
+database/backups/
+database/uploads/*
+!database/uploads/.gitkeep
+
+# Banco de dados local
+*.sqlite3
+*.db
+
+# Backups
+*.bak

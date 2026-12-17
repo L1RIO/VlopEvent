@@ -1,0 +1,66 @@
+{% extends "sala_base.html" %}
+
+{% block title %}Memórias - {{ room.name }}{% endblock %}
+{% block page_heading %}Memórias{% endblock %}
+{% block page_description %}Fotos compartilhadas por quem participou do evento.{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <div class="section-heading">
+        <h2>Adicionar uma memória</h2>
+    </div>
+    <form action="/salas/{{ room.id }}/fotos" method="post" enctype="multipart/form-data" class="upload-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="arquivo">Foto JPG, PNG ou WEBP (até 8 MB)</label>
+        <input type="file" id="arquivo" name="arquivo" accept="image/jpeg,image/png,image/webp" required>
+        <button type="submit">Enviar foto</button>
+        <div class="upload-progress" hidden>
+            <div class="progress-bar" role="progressbar" aria-label="Progresso do envio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <div class="progress-fill"></div>
+            </div>
+            <span class="progress-text" role="status" aria-live="polite">Enviando...</span>
+        </div>
+        <p class="alert alert-error upload-error" role="alert" hidden></p>
+    </form>
+</section>
+
+<section class="content-card">
+    <div class="section-heading">
+        <h2>Galeria ({{ pagination.total if pagination else photos|length }})</h2>
+        <form class="search-form" method="get" action="">
+            <input type="search" name="search" value="{{ search_query }}" placeholder="Buscar por autor..." aria-label="Buscar fotos">
+            <button type="submit" aria-label="Buscar"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></button>
+        </form>
+    </div>
+    <div class="photo-grid" aria-label="Galeria de fotos">
+        {% for photo in (pagination["items"] if pagination else photos) %}
+        <article class="photo-card" data-photo-id="{{ photo.id }}">
+            <img src="{{ photo.url }}" alt="Foto enviada por {{ photo.display_name }}" loading="lazy">
+            <div class="photo-caption">
+                <span>Enviada por {{ photo.display_name }}</span>
+                {% if can_manage %}
+                <form action="/salas/{{ room.id }}/fotos/{{ photo.id }}/excluir" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="button-secondary" type="submit">Excluir</button>
+                </form>
+                {% endif %}
+            </div>
+        </article>
+        {% else %}
+        <p class="empty-state">Ainda não há fotos. Envie a primeira memória da sala.</p>
+        {% endfor %}
+    </div>
+    
+    {% if pagination and pagination.total_pages > 1 %}
+    <nav class="pagination" aria-label="Paginação">
+        {% if pagination.page > 1 %}
+        <a href="?page={{ pagination.page - 1 }}{% if search_query %}&search={{ search_query }}{% endif %}" class="pagination-link">Anterior</a>
+        {% endif %}
+        <span class="pagination-info">Página {{ pagination.page }} de {{ pagination.total_pages }}</span>
+        {% if pagination.page < pagination.total_pages %}
+        <a href="?page={{ pagination.page + 1 }}{% if search_query %}&search={{ search_query }}{% endif %}" class="pagination-link">Próxima</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

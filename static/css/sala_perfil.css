@@ -1,0 +1,97 @@
+/* Sala Perfil — refined */
+.room-perfil .profile-card {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: clamp(var(--space-lg), 6vw, var(--space-2xl));
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-soft);
+}
+
+.room-perfil .profile-avatar {
+    width: 8rem;
+    height: 8rem;
+    margin: 0 auto var(--space-md);
+    border: 4px solid var(--surface-alt);
+    box-shadow: var(--shadow-soft);
+    font-size: var(--text-3xl);
+}
+
+.room-perfil .avatar-placeholder {
+    color: var(--accent);
+    font-weight: 700;
+    background: var(--accent-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.room-perfil .profile-card h2 {
+    margin: var(--space-md) 0 var(--space-xs);
+    font-family: var(--font-serif);
+    font-size: var(--text-2xl);
+    font-weight: 500;
+    color: var(--text);
+}
+
+.room-perfil .profile-card > p {
+    color: var(--muted-text);
+    font-size: var(--text-base);
+    margin: 0 0 var(--space-lg);
+}
+
+.room-perfil .profile-card form {
+    max-width: 400px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.room-perfil .profile-card form label {
+    display: block;
+    margin-bottom: var(--space-xs);
+    font-weight: 600;
+    font-size: var(--text-sm);
+    color: var(--text);
+}
+
+.room-perfil .profile-card form input[type="file"] {
+    width: 100%;
+    padding: 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    margin-bottom: var(--space-md);
+}
+
+.room-perfil .profile-card form button {
+    width: 100%;
+    padding: 0.75rem 1.5rem;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    color: var(--sidebar-text);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 140ms ease;
+}
+
+.room-perfil .profile-card form button:hover {
+    background: var(--accent-hover);
+}
+
+@media (max-width: 768px) {
+    .room-perfil .profile-card {
+        padding: var(--space-lg);
+    }
+    .room-perfil .profile-avatar {
+        width: 6rem;
+        height: 6rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

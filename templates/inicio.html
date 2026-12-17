@@ -1,0 +1,38 @@
+{% extends "painel_base.html" %}
+
+{% block title %}Início{% endblock %}
+{% block body_class %}page-inicio{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/static/css/inicio.css">
+{% endblock %}
+
+{% block content %}
+                <div class="inicio-content">
+                    <header class="inicio-header">
+                        <h1>Olá, {{ admin.username }}!</h1>
+                        <p>Gerencie suas salas de eventos em um só lugar.</p>
+                    </header>
+
+                    <section class="inicio-summary">
+                        <h2>Resumo</h2>
+                        <p class="summary-text">Você tem acesso a {{ rooms|length }} sala(s) de evento.</p>
+                        <div class="summary-actions">
+                            <a href="/meus_eventos" class="btn-primary">Ver meus eventos</a>
+                            {% if admin.is_platform_owner %}
+                            <a href="/salas/nova" class="btn-secondary">Criar uma sala</a>
+                            {% endif %}
+                        </div>
+
+                        {% if rooms %}
+                        <article class="card recent-room">
+                            <h3>Mais recente</h3>
+                            <p class="room-name"><a href="/salas/{{ rooms[0].id }}/evento">{{ rooms[0].name }}</a></p>
+                            <p class="room-role">{% if rooms[0].role == "owner" %}Dono da sala{% else %}Administrador (ADM){% endif %}</p>
+                        </article>
+                        {% else %}
+                        <p class="empty-text">Você ainda não participa de nenhuma sala.</p>
+                        {% endif %}
+                    </section>
+                </div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "sala_base.html" %}
+
+{% block title %}Configurações - {{ room.name }}{% endblock %}
+{% block page_heading %}Configurações{% endblock %}
+{% block page_description %}Preferências e informações de acesso desta sala.{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <h2>Aparência</h2>
+    <label for="tema">Tema da plataforma</label>
+    <select id="tema" name="tema">
+        <option value="claro">Claro</option>
+        <option value="escuro">Escuro</option>
+    </select>
+</section>
+
+<section class="content-card">
+    <h2>Privacidade da sala</h2>
+    <p>Esta sala é privada. O acesso de novos participantes exige o link e o código de convite.</p>
+    {% if is_owner %}
+    <label for="invite-link-settings">Link de convite</label>
+    <input id="invite-link-settings" type="url" value="{{ invite_url }}" readonly>
+    <p>Código de acesso: <code>{{ room.access_code }}</code></p>
+    {% endif %}
+</section>
+
+{% if can_manage %}
+<section class="content-card">
+    <h2>Informações do evento</h2>
+    <form action="/salas/{{ room.id }}/detalhes" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="nome-evento">Nome do evento</label>
+        <input type="text" id="nome-evento" name="nome" value="{{ room.name }}" maxlength="80" required>
+
+        <label for="data-evento">Data</label>
+        <input type="date" id="data-evento" name="data_evento" value="{{ room.event_date or '' }}">
+
+        <label for="descricao-evento">Descrição</label>
+        <textarea id="descricao-evento" name="descricao" maxlength="1000" rows="4">{{ room.description }}</textarea>
+        <button type="submit">Salvar informações</button>
+    </form>
+</section>
+{% else %}
+<section class="content-card">
+    <h2>Informações do evento</h2>
+    <p>Nome: {{ room.name }}</p>
+    <p>Data: {{ room.event_date or "Ainda não informada" }}</p>
+    <p>{{ room.description or "Sem descrição adicional." }}</p>
+</section>
+{% endif %}
+
+{% if is_owner %}
+<section class="content-card">
+    <h2>Acesso e convites</h2>
+    <p>Gerencie quem pode entrar na sala e como.</p>
+
+    <form action="/salas/{{ room.id }}/acesso" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="acesso-codigo">Código de acesso</label>
+        <input
+            type="text"
+            id="acesso-codigo"
+            name="access_code"
+            value="{{ room.access_code }}"
+            maxlength="32"
+            required
+        >
+
+        <label for="acesso-senha">Senha de acesso (opcional)</label>
+        <input
+            type="password"
+            id="acesso-senha"
+            name="senha"
+            placeholder="Deixe em branco para manter a atual"
+        >
+        <small>Preencha apenas para alterar ou definir uma senha alternativa.</small>
+
+        <label for="acesso-privacidade">Tipo de sala</label>
+        <select id="acesso-privacidade" name="privacidade">
+            <option value="privada" {% if room.privacidade == "privada" %}selected{% endif %}>Privada (código ou senha obrigatório)</option>
+            <option value="link" {% if room.privacidade == "link" %}selected{% endif %}>Link de convite (acesso pelo link)</option>
+        </select>
+
+        <label class="status-label">
+            <input type="checkbox" name="ativo" value="1" {% if room.ativo %}checked{% endif %}>
+            Sala ativa (convidados podem entrar)
+        </label>
+
+        <button type="submit">Salvar acesso</button>
+    </form>
+</section>
+
+<section class="content-card">
+    <h2>Convites gerados</h2>
+    <p>Códigos de acesso adicionais para esta sala.</p>
+    <form action="/salas/{{ room.id }}/convites" method="post" style="display:flex; gap:0.5rem; align-items:flex-end;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label style="margin:0;">Tipo</label>
+        <select name="tipo" style="margin:0;">
+            <option value="codigo">Código</option>
+            <option value="link">Link</option>
+        </select>
+        <label style="margin:0;">Expire em</label>
+        <input type="datetime-local" name="expira_em" style="margin:0;">
+        <button type="submit">Gerar convite</button>
+    </form>
+    <ul class="convite-list">
+        {% for c in convites %}
+        <li class="convite-item">
+            <span class="convite-codigo">{{ c.codigo }}</span>
+            <span class="convite-tipo">{{ c.tipo }}</span>
+            <span class="convite-status {{ c.status }}">{{ c.status }}</span>
+            {% if c.status == "ativo" %}
+            <form action="/salas/{{ room.id }}/convites/{{ c.id }}/revogar" method="post" style="display:inline;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn-revogar">Revogar</button>
+            </form>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<section class="content-card">
+    <h2>Ajuda e suporte</h2>
+    <p>O contato de suporte ainda não foi configurado.</p>
+</section>
+{% endblock %}
+

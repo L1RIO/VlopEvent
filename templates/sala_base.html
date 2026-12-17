@@ -1,0 +1,165 @@
+{% set active_page = active_page if active_page is defined and active_page else request.url.path.rstrip("/").split("/")[-1] %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}{{ room.name }}{% endblock %} | Gestão de Eventos</title>
+    <link rel="stylesheet" href="/static/css/theme.css">
+    <link rel="stylesheet" href="/static/css/sala_base.css">
+    <link rel="stylesheet" href="/static/phosphor/style.css">
+    <link rel="stylesheet" href="/static/css/sala_{{ active_page }}.css">
+    <script src="/static/js/theme.js" defer></script>
+    <script src="/static/js/icon-config.js" defer></script>
+    <script src="/static/js/icons.js" defer></script>
+    <script src="/static/js/room-realtime.js" defer></script>
+    <script src="/static/js/notifications.js" defer></script>
+    <script src="/static/js/upload-progress.js" defer></script>
+</head>
+<body class="room-page room-{{ active_page }}" data-room-id="{{ room.id }}" data-can-moderate="{{ 'true' if can_manage else 'false' }}" data-member-id="{{ member.id }}">
+    <div class="room-layout">
+        <aside class="room-sidebar" id="room-sidebar">
+            <a class="brand-link" href="/inicio" aria-label="VlopEvent">
+                <img class="brand-mark" src="/static/images/logo-vlpevent.png" alt="VlopEvent" aria-hidden="true">
+            </a>
+
+            <div class="sidebar-room">
+                <span>SALA DO EVENTO</span>
+                <strong>{{ room.name }}</strong>
+            </div>
+
+            <nav class="room-nav" aria-label="Navegação da sala">
+                <a href="/salas/{{ room.id }}/evento" {% if active_page == "evento" %}class="active" aria-current="page"{% endif %}>
+                    <i class="ph ph-house" aria-hidden="true"></i>
+                    Início
+                </a>
+                {% if is_owner or is_admin %}
+                <a href="/meus_eventos" {% if active_page == "meus_eventos" %}class="active" aria-current="page"{% endif %}>
+                    <i class="ph ph-squares-four" aria-hidden="true"></i>
+                    Meus Eventos
+                </a>
+                {% endif %}
+                <a href="/salas/{{ room.id }}/convidados" {% if active_page == "convidados" %}class="active" aria-current="page"{% endif %}>
+                    <i class="ph ph-users" aria-hidden="true"></i>
+                    Convidados
+                </a>
+                <a href="/salas/{{ room.id }}/memorias" {% if active_page == "memorias" %}class="active" aria-current="page"{% endif %}>
+                    <i class="ph ph-images" aria-hidden="true"></i>
+                    Memórias
+                </a>
+                <a href="/salas/{{ room.id }}/documentos" {% if active_page == "documentos" %}class="active" aria-current="page"{% endif %}>
+                    <i class="ph ph-file-text" aria-hidden="true"></i>
+                    Documentos
+                </a>
+                <a href="/salas/{{ room.id }}/mensagens" {% if active_page == "mensagens" %}class="active" aria-current="page"{% endif %}>
+                    <i class="ph ph-chat-circle" aria-hidden="true"></i>
+                    Mensagens<span class="unread-badge" id="mensagens-unread" aria-hidden="true"></span>
+                </a>
+                <a href="/salas/{{ room.id }}/localizacao" {% if active_page == "localizacao" %}class="active" aria-current="page"{% endif %}>
+                    <i class="ph ph-map-pin" aria-hidden="true"></i>
+                    Localização
+                </a>
+                <a href="/salas/{{ room.id }}/configuracoes" {% if active_page == "configuracoes" %}class="active" aria-current="page"{% endif %}>
+                    <i class="ph ph-gear" aria-hidden="true"></i>
+                    Configurações
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                {% if is_owner or is_admin %}
+                <form action="/logout" method="post" class="sidebar-logout-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn-logout" type="submit">
+                        <i class="ph ph-sign-out" aria-hidden="true"></i>
+                        Sair da plataforma
+                    </button>
+                </form>
+                {% else %}
+                <a class="btn-logout" href="/salas/{{ room.id }}/sair">
+                    <i class="ph ph-sign-out" aria-hidden="true"></i>
+                    Sair da sala
+                </a>
+                {% endif %}
+            </div>
+        </aside>
+
+        <main class="room-main">
+            <header class="room-header">
+                <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Abrir menu lateral" aria-expanded="false" aria-controls="room-sidebar">
+                    <span aria-hidden="true"><i class="ph ph-list"></i></span>
+                </button>
+                <form class="room-search" role="search" method="get" action="/salas/{{ room.id }}/mensagens">
+                    <span class="search-icon" aria-hidden="true"><i class="ph ph-magnifying-glass"></i></span>
+                    <input type="search" name="search" placeholder="Pesquisar..." aria-label="Pesquisar">
+                </form>
+                <div class="room-header-actions">
+                    <button class="notification-bell" id="notification-bell" aria-label="Notificações" aria-expanded="false">
+                        <span class="bell-icon" aria-hidden="true"><i class="ph ph-bell"></i></span>
+                        <span class="notification-badge" id="notification-badge" aria-hidden="true">0</span>
+                    </button>
+                    <div class="notification-panel" id="notification-panel" role="dialog" aria-label="Notificações">
+                        <div class="notification-panel-header">
+                            <h3>Notificações</h3>
+                            <button class="mark-all-read" id="mark-all-read" aria-label="Marcar todas como lidas">Marcar todas como lidas</button>
+                        </div>
+                        <div class="notification-list" id="notification-list">
+                            <div class="notification-loading">Carregando...</div>
+                        </div>
+                    </div>
+                    <div class="header-account">
+                        <a href="/salas/{{ room.id }}/perfil" class="header-profile-link{% if active_page == "perfil" %} active{% endif %}" {% if active_page == "perfil" %}aria-current="page"{% endif %}>
+                            <span class="header-avatar" aria-hidden="true">{{ member.display_name[:1]|upper }}</span>
+                            <span class="header-account-name">{{ member.display_name }}</span>
+                            <i class="ph ph-caret-down"></i>
+                        </a>
+                    </div>
+                </div>
+            </header>
+            <div class="room-content">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    <script>
+        (() => {
+            const toggle = document.getElementById('sidebar-toggle');
+            const sidebar = document.getElementById('room-sidebar');
+            if (!toggle || !sidebar) return;
+
+            const closeSidebar = () => {
+                sidebar.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'false');
+            };
+
+            toggle.addEventListener('click', () => {
+                const isOpen = sidebar.classList.toggle('open');
+                toggle.setAttribute('aria-expanded', isOpen);
+            });
+
+            // Close on escape key
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+                    closeSidebar();
+                }
+            });
+
+            // Close on outside click (mobile)
+            document.addEventListener('click', (e) => {
+                if (sidebar.classList.contains('open') &&
+                    !sidebar.contains(e.target) &&
+                    !toggle.contains(e.target)) {
+                    closeSidebar();
+                }
+            });
+
+            // Close sidebar when clicking a nav link on mobile
+            sidebar.querySelectorAll('.room-nav a').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth <= 640) closeSidebar();
+                });
+            });
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

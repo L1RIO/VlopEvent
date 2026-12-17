@@ -1,0 +1,144 @@
+/* Sala Memorias — refined */
+.room-memorias .content-card:first-child {
+    background: linear-gradient(115deg, var(--surface-alt), var(--surface) 70%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+}
+
+.room-memorias .content-card:first-child form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-md);
+}
+
+.room-memorias .content-card:first-child label {
+    grid-column: 1 / -1;
+    font-weight: 600;
+    font-size: var(--text-sm);
+    color: var(--text);
+}
+
+.room-memorias .content-card:first-child input {
+    min-width: 0;
+    padding: 0.65rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+
+.room-memorias .content-card:first-child button {
+    padding: 0.65rem 1.25rem;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    color: var(--sidebar-text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.room-memorias .content-card:first-child button:hover {
+    background: var(--accent-hover);
+}
+
+.room-memorias .section-heading {
+    margin-bottom: var(--space-lg);
+}
+
+.room-memorias .section-heading h2 {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    color: var(--text);
+}
+
+.room-memorias .search-form input {
+    border-radius: var(--radius-full);
+    padding: 0.5rem 1rem;
+}
+
+.room-memorias .search-form button {
+    border-radius: var(--radius-full);
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: var(--sidebar-text);
+}
+
+.room-memorias .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--space-md);
+}
+
+.room-memorias .photo-card {
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.room-memorias .photo-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-medium);
+}
+
+.room-memorias .photo-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+}
+
+.room-memorias .photo-caption {
+    padding: var(--space-md);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+}
+
+.room-memorias .photo-caption span {
+    color: var(--muted-text);
+    font-size: var(--text-sm);
+}
+
+.room-memorias .photo-caption form {
+    margin: 0;
+}
+
+.room-memorias .photo-caption button {
+    padding: 0.4rem 0.7rem;
+    font-size: var(--text-xs);
+    border-radius: var(--radius-sm);
+}
+
+.room-memorias .photo-grid > .empty-state {
+    grid-column: 1 / -1;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+    text-align: center;
+    padding: var(--space-2xl);
+    background: var(--surface-alt);
+    color: var(--muted-text);
+}
+
+@media (max-width: 560px) {
+    .room-memorias .content-card:first-child form {
+        grid-template-columns: 1fr;
+    }
+    .room-memorias .photo-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

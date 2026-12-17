@@ -1,0 +1,42 @@
+{% extends "painel_base.html" %}
+
+{% block title %}Meus Eventos{% endblock %}
+{% block body_class %}page-meus-eventos{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="/static/css/meus_eventos.css">
+{% endblock %}
+
+{% block content %}
+        <div class="page-content">
+            <header class="page-header">
+                <p class="eyebrow">VLOPEVENT</p>
+                <h1>Meus Eventos</h1>
+                <p>Salas privadas que você organiza ou ajuda a administrar.</p>
+            </header>
+
+            {% if admin.is_platform_owner %}
+            <div class="page-actions">
+                <a href="/salas/nova" class="btn-primary">Criar nova sala</a>
+            </div>
+            {% endif %}
+
+            <section>
+                {% if rooms %}
+                <div class="event-list">
+                    {% for room in rooms %}
+                    <article class="card event-card">
+                        <p class="eyebrow">{% if room.role == "owner" %}DONO{% else %}ADM{% endif %}</p>
+                        <h2>{{ room.name }}</h2>
+                        {% if room.event_date %}<p class="event-date">{{ room.event_date }}</p>{% endif %}
+                        {% if room.description %}<p class="event-desc">{{ room.description }}</p>{% endif %}
+                        <a href="/salas/{{ room.id }}/evento" class="btn-secondary">Abrir sala</a>
+                    </article>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="empty-text">Você ainda não participa de nenhuma sala.</p>
+                {% endif %}
+            </section>
+        </div>
+{% endblock %}

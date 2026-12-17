@@ -1,0 +1,206 @@
+/* Início page — refined dashboard */
+.page-inicio {
+    min-height: 100vh;
+    background: var(--page-background);
+}
+
+/* Content area */
+.inicio-content {
+    max-width: 960px;
+    padding: var(--space-xl) var(--space-2xl);
+}
+
+/* Header */
+.inicio-header {
+    margin-bottom: var(--space-2xl);
+    position: relative;
+}
+
+.inicio-header::after {
+    content: "";
+    display: block;
+    width: 4rem;
+    height: 2px;
+    background: var(--gold-subtle);
+    margin-top: var(--space-md);
+    border-radius: var(--radius-full);
+}
+
+.inicio-header h1 {
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-serif);
+    font-size: var(--text-3xl);
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+}
+
+.inicio-header p {
+    margin: 0;
+    color: var(--muted-text);
+    font-size: var(--text-base);
+    max-width: 480px;
+}
+
+/* Summary section */
+.inicio-summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-xl);
+    box-shadow: var(--shadow-soft);
+    position: relative;
+    overflow: hidden;
+}
+
+.inicio-summary::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--gold-subtle));
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+.inicio-summary h2 {
+    margin: 0 0 var(--space-md);
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    color: var(--text);
+}
+
+.summary-text {
+    color: var(--muted-text);
+    font-size: var(--text-base);
+    margin: 0 0 var(--space-lg);
+    line-height: 1.5;
+}
+
+.summary-actions {
+    display: flex;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-lg);
+}
+
+/* Recent room card */
+.card.recent-room {
+    margin-top: var(--space-lg);
+    padding: var(--space-lg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.card.recent-room:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-soft);
+    transform: translateY(-2px);
+}
+
+.card.recent-room h3 {
+    margin: 0 0 var(--space-sm);
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+}
+
+.card.recent-room h3::before {
+    content: "";
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--gold-subtle);
+    border-radius: var(--radius-full);
+}
+
+.room-name {
+    margin: 0 0 var(--space-xs);
+    font-size: var(--text-base);
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.room-name a {
+    color: var(--accent);
+    text-decoration: none;
+    transition: color 140ms ease;
+}
+
+.room-name a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+.room-role {
+    margin: 0;
+    color: var(--muted-text);
+    font-size: var(--text-sm);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.room-role::before {
+    content: "";
+    display: inline-block;
+    width: 0.35rem;
+    height: 0.35rem;
+    background: var(--muted-text);
+    border-radius: var(--radius-full);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .inicio-content {
+        padding: var(--space-lg) var(--space-md);
+    }
+
+    .inicio-header h1 {
+        font-size: var(--text-2xl);
+    }
+
+    .summary-actions {
+        flex-direction: column;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .inicio-summary {
+        padding: var(--space-lg);
+    }
+}
+
+@media (max-width: 480px) {
+    .inicio-content {
+        padding: var(--space-md);
+    }
+
+    .inicio-summary {
+        padding: var(--space-md);
+    }
+
+    .inicio-header h1 {
+        font-size: var(--text-xl);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}

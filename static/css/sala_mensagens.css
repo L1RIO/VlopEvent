@@ -1,0 +1,173 @@
+/* Sala Mensagens — refined */
+.room-mensagens .content-card {
+    padding: var(--space-lg);
+}
+
+.room-mensagens .section-heading {
+    margin-bottom: var(--space-lg);
+}
+
+.room-mensagens .section-heading h2 {
+    font-family: var(--font-serif);
+    font-size: var(--text-xl);
+    font-weight: 500;
+    color: var(--text);
+}
+
+.room-mensagens .search-form input {
+    border-radius: var(--radius-full);
+    padding: 0.5rem 1rem;
+}
+
+.room-mensagens .search-form button {
+    border-radius: var(--radius-full);
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    color: var(--sidebar-text);
+}
+
+.room-mensagens .chat-card {
+    display: flex;
+    min-height: min(70vh, 760px);
+    flex-direction: column;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-soft);
+}
+
+.room-mensagens .chat-status {
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    background: var(--surface-alt);
+    font-size: var(--text-sm);
+    color: var(--muted-text);
+    font-weight: 500;
+}
+
+.room-mensagens .chat-messages {
+    flex: 1;
+    padding: var(--space-md);
+    gap: var(--space-sm);
+}
+
+.room-mensagens .chat-message {
+    padding: var(--space-md);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--page-background);
+    transition: box-shadow 140ms ease;
+}
+
+.room-mensagens .chat-message:hover {
+    box-shadow: var(--shadow-soft);
+}
+
+.room-mensagens .chat-message-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xs);
+}
+
+.room-mensagens .chat-message-heading strong {
+    font-weight: 600;
+    color: var(--text);
+    font-size: var(--text-sm);
+}
+
+.room-mensagens .chat-message-heading time {
+    font-size: var(--text-xs);
+    color: var(--muted-text);
+}
+
+.room-mensagens .chat-message p {
+    color: var(--text);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    margin: 0 0 var(--space-xs);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.room-mensagens .chat-message form {
+    margin: var(--space-xs) 0 0;
+    text-align: right;
+}
+
+.room-mensagens .chat-message form button {
+    padding: 0.3rem 0.6rem;
+    font-size: var(--text-xs);
+    border-radius: var(--radius-sm);
+}
+
+.room-mensagens .chat-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--space-md);
+    padding: var(--space-md);
+    border-top: 1px solid var(--border);
+    background: var(--surface-alt);
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+.room-mensagens .chat-form label {
+    grid-column: 1 / -1;
+    font-weight: 600;
+    font-size: var(--text-sm);
+    color: var(--text);
+}
+
+.room-mensagens .chat-form textarea {
+    min-height: 56px;
+    max-height: 180px;
+    resize: vertical;
+    padding: 0.65rem 0.875rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+}
+
+.room-mensagens .chat-form button {
+    padding: 0.65rem 1.25rem;
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius-sm);
+    color: var(--sidebar-text);
+    font-weight: 600;
+    cursor: pointer;
+    align-self: end;
+}
+
+.room-mensagens .chat-form button:hover {
+    background: var(--accent-hover);
+}
+
+.room-mensagens .empty-state {
+    padding: var(--space-xl);
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface-alt);
+    color: var(--muted-text);
+}
+
+@media (max-width: 560px) {
+    .room-mensagens .chat-form {
+        grid-template-columns: 1fr;
+    }
+    .room-mensagens .chat-form button {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

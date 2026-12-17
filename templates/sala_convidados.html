@@ -1,0 +1,76 @@
+{% extends "sala_base.html" %}
+
+{% block title %}Convidados - {{ room.name }}{% endblock %}
+{% block page_heading %}Convidados{% endblock %}
+{% block page_description %}Participantes que têm acesso a esta sala privada.{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <div class="section-heading">
+        <h2>Participantes ({{ pagination.total if pagination else members|length }})</h2>
+        <form class="search-form" method="get" action="">
+            <input type="search" name="search" value="{{ search_query }}" placeholder="Buscar por nome..." aria-label="Buscar participantes">
+            <button type="submit" aria-label="Buscar"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></button>
+        </form>
+    </div>
+    <ul class="participant-list">
+        {% for room_member in (pagination["items"] if pagination else members) %}
+        <li class="participant" data-member-id="{{ room_member.id }}">
+            {% if room_member.avatar_url %}
+            <img class="avatar" src="{{ room_member.avatar_url }}" alt="">
+            {% else %}
+            <span class="avatar avatar-placeholder" aria-hidden="true">{{ room_member.display_name[:1] }}</span>
+            {% endif %}
+            <div class="participant-info">
+                <strong>{{ room_member.display_name }}</strong>
+                <small>
+                    {% if room_member.role == "owner" %}Dono
+                    {% elif room_member.role == "admin" %}ADM
+                    {% else %}Convidado{% endif %}
+                </small>
+            </div>
+
+            {% if is_owner and room_member.role == "guest" %}
+            <form action="/salas/{{ room.id }}/participantes/{{ room_member.id }}/promover" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit">Gerar ativação ADM</button>
+            </form>
+            {% elif is_owner and room_member.role == "admin" %}
+                {% if not room_member.has_admin_account %}
+            <form action="/salas/{{ room.id }}/participantes/{{ room_member.id }}/promover" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit">Gerar acesso ADM</button>
+            </form>
+                {% else %}
+            <form action="/salas/{{ room.id }}/participantes/{{ room_member.id }}/rebaixar" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="button-secondary" type="submit">Remover ADM</button>
+            </form>
+                {% endif %}
+            {% endif %}
+
+            {% if can_manage and room_member.role == "guest" %}
+            <form action="/salas/{{ room.id }}/participantes/{{ room_member.id }}/remover" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="button-secondary" type="submit">Remover convidado</button>
+            </form>
+            {% endif %}
+        </li>
+        {% else %}
+        <li class="empty-state">Nenhum participante encontrado.</li>
+        {% endfor %}
+    </ul>
+    
+    {% if pagination and pagination.total_pages > 1 %}
+    <nav class="pagination" aria-label="Paginação">
+        {% if pagination.page > 1 %}
+        <a href="?page={{ pagination.page - 1 }}{% if search_query %}&search={{ search_query }}{% endif %}" class="pagination-link">Anterior</a>
+        {% endif %}
+        <span class="pagination-info">Página {{ pagination.page }} de {{ pagination.total_pages }}</span>
+        {% if pagination.page < pagination.total_pages %}
+        <a href="?page={{ pagination.page + 1 }}{% if search_query %}&search={{ search_query }}{% endif %}" class="pagination-link">Próxima</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+</section>
+{% endblock %}

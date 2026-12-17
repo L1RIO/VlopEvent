@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login administrativo | VlopEvent</title>
+    <link rel="stylesheet" href="/static/css/theme.css">
+    <link rel="stylesheet" href="/static/css/login.css">
+    <script src="/static/js/theme.js" defer></script>
+    <script src="/static/js/icon-config.js" defer></script>
+    <script src="/static/js/icons.js" defer></script>
+</head>
+<body class="page-login">
+    <main class="auth-card">
+        <div class="auth-header">
+            <img class="auth-logo" src="/static/images/logo-vlpevent.png" alt="VlopEvent" aria-hidden="true">
+            <h1>Entrar na plataforma</h1>
+            <p>Acesso para donos de salas e administradores.</p>
+        </div>
+
+        {% if error %}
+        <p class="alert alert-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form action="/login" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="form-group">
+                <label for="usuario">Nome de usuário</label>
+                <input type="text" id="usuario" name="usuario" maxlength="32" autocomplete="username" required>
+            </div>
+            <div class="form-group">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" name="senha" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn-primary btn-full">Entrar</button>
+        </form>
+
+        <p class="auth-link"><a href="/confirmar-acesso">Sou convidado e tenho um código</a></p>
+    </main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Login — VlopEvent</title>
+    <link rel="stylesheet" href="assets/css/theme.css">
+    <link rel="stylesheet" href="assets/css/login.css">
+    <link rel="stylesheet" href="assets/css/demo.css">
+</head>
+<body class="login-demo">
+    <main>
+        <p class="demo-banner">Esta é uma demonstração visual do VlopEvent. Algumas funcionalidades dependem do servidor e do banco de dados da aplicação original.</p>
+        <section class="login-demo-card">
+            <img src="assets/images/logo-vlpevent.png" alt="VlopEvent">
+            <h1>Acessar plataforma</h1>
+            <form class="demo-form" action="#" onsubmit="return false">
+                <label for="usuario">Usuário</label>
+                <input id="usuario" name="usuario" value="organizadora.demo" readonly>
+                <label for="senha">Senha</label>
+                <input id="senha" name="senha" type="password" value="demonstracao" readonly>
+                <button class="button-primary" type="button" data-demo-backend>Entrar na demonstração</button>
+            </form>
+            <p class="demo-notice" id="demo-status" hidden></p>
+            <div class="demo-actions" style="justify-content:center">
+                <a class="button-quiet" href="painel.html">Continuar para o painel fictício</a>
+                <a href="index.html">Voltar à apresentação</a>
+            </div>
+        </section>
+    </main>
+    <script src="assets/js/demo.js"></script>
+</body>
+</html>

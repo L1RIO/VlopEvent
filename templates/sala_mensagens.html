@@ -1,0 +1,78 @@
+{% extends "sala_base.html" %}
+
+{% block title %}Mensagens - {{ room.name }}{% endblock %}
+{% block page_heading %}Mensagens{% endblock %}
+{% block page_description %}Conversa ao vivo entre os participantes da sala.{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <div class="section-heading">
+        <h2>Buscar no histórico</h2>
+        <form class="search-form" method="get" action="">
+            <input type="search" name="search" value="{{ search_query }}" placeholder="Buscar mensagens..." aria-label="Buscar no histórico">
+            <button type="submit" aria-label="Buscar"><i class="ph ph-magnifying-glass" aria-hidden="true"></i></button>
+        </form>
+    </div>
+    {% if search_query and messages %}
+    <div class="search-results">
+        <h3>Resultados para "{{ search_query }}" ({{ messages|length }})</h3>
+        <ol class="chat-messages">
+            {% for message in messages|reverse %}
+            <li class="chat-message">
+                <div class="chat-message-heading">
+                    <strong>{{ message.display_name }}</strong>
+                    <time>{{ message.created_at }}</time>
+                </div>
+                <p>{{ message.body }}</p>
+                {% if can_manage %}
+                <form action="/salas/{{ room.id }}/mensagens/{{ message.id }}/excluir" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="button-secondary" type="submit">Excluir mensagem</button>
+                </form>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ol>
+    </div>
+    {% endif %}
+</section>
+
+<section
+    class="content-card chat-card"
+    data-room-chat
+    data-room-id="{{ room.id }}"
+    data-websocket-path="/salas/{{ room.id }}/ws"
+    data-can-moderate="{{ 'true' if can_manage else 'false' }}"
+>
+    <div class="chat-status" id="chat-status" role="status">Conectando ao chat...</div>
+    <ol class="chat-messages" id="chat-messages" aria-live="polite">
+        {% if not search_query %}
+        {% for message in messages|reverse %}
+        <li class="chat-message" data-message-id="{{ message.id }}">
+            <div class="chat-message-heading">
+                <strong>{{ message.display_name }}</strong>
+                <time>{{ message.created_at }}</time>
+            </div>
+            <p>{{ message.body }}</p>
+            {% if can_manage %}
+            <form action="/salas/{{ room.id }}/mensagens/{{ message.id }}/excluir" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="button-secondary" type="submit">Excluir mensagem</button>
+            </form>
+            {% endif %}
+        </li>
+        {% else %}
+        <li class="empty-state" id="chat-empty">Ainda não há mensagens. Comece a conversa.</li>
+        {% endfor %}
+        {% endif %}
+    </ol>
+
+    <form class="chat-form" id="chat-form" action="/salas/{{ room.id }}/mensagens" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <label for="texto-mensagem">Escreva uma mensagem</label>
+        <textarea id="texto-mensagem" name="texto" rows="3" maxlength="1000" required></textarea>
+        <button type="submit">Enviar mensagem</button>
+    </form>
+</section>
+<script src="/static/js/room-chat.js" defer></script>
+{% endblock %}

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirmar Acesso | VlopEvent</title>
+    <link rel="stylesheet" href="/static/css/theme.css">
+    <link rel="stylesheet" href="/static/css/confirmar_acesso.css">
+    <script src="/static/js/theme.js" defer></script>
+    <script src="/static/js/icon-config.js" defer></script>
+    <script src="/static/js/icons.js" defer></script>
+</head>
+<body class="page-confirmar-acesso">
+    <main class="auth-card">
+        <div class="auth-header">
+            <img class="auth-logo" src="/static/images/logo-vlpevent.png" alt="VlopEvent" aria-hidden="true">
+            <h1>Confirmar Acesso</h1>
+        </div>
+
+        {% if room %}
+        <section class="acesso-evento">
+            <p class="eyebrow">EVENTO</p>
+            <h2>{{ room.name }}</h2>
+            {% if room.event_date %}<p class="acesso-data">{{ room.event_date }}</p>{% endif %}
+            {% if room.description %}<p>{{ room.description }}</p>{% endif %}
+            <p class="acesso-privacidade">
+                {% if room.privacidade == "link" %}Acesso pelo link do convite.
+                {% else %}Acesso restrito: informe o código (ou a senha, se configurada).{% endif %}
+            </p>
+        </section>
+        {% else %}
+        <p class="auth-subtitle">Entre na sala privada do seu evento com o código que recebeu.</p>
+        {% endif %}
+
+        {% if error %}
+        <p class="alert alert-error" role="alert">{{ error }}</p>
+        {% endif %}
+
+        <form action="/confirmar-acesso" method="post">
+            {% if room_id %}
+            <input type="hidden" name="room_id" value="{{ room_id }}">
+            {% endif %}
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+            <div class="form-group">
+                <label for="usuario">Nome de identificação</label>
+                <input type="text" id="usuario" name="usuario" maxlength="60" autocomplete="name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="codigo">Código de acesso</label>
+                <input type="text" id="codigo" name="codigo" maxlength="32" autocomplete="off" placeholder="Ex: ABCD1234" required>
+            </div>
+
+            {% if room and room.senha_hash %}
+            <div class="form-group">
+                <label for="senha">Ou senha de acesso</label>
+                <input type="password" id="senha" name="senha" autocomplete="off" placeholder="Senha alternativa">
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn-primary btn-full">Confirmar acesso</button>
+        </form>
+
+        <p class="auth-link"><a href="/login">Sou dono ou administrador da plataforma</a></p>
+    </main>
+</body>
+</html>

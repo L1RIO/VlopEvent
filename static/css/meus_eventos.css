@@ -1,0 +1,123 @@
+/* Meus Eventos */
+.page-meus-eventos {
+    min-height: 100vh;
+    background: var(--page-background);
+}
+
+/* Mesma área de conteúdo do painel usada em /inicio (.inicio-content) */
+.page-content {
+    max-width: 960px;
+    padding: var(--space-xl) var(--space-2xl);
+}
+
+.page-header {
+    margin-bottom: var(--space-2xl);
+    position: relative;
+}
+
+.page-header::after {
+    content: "";
+    display: block;
+    width: 4rem;
+    height: 2px;
+    background: var(--gold-subtle);
+    margin-top: var(--space-md);
+    border-radius: var(--radius-full);
+}
+
+.page-header .eyebrow {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted-text);
+    text-transform: uppercase;
+    margin: 0 0 var(--space-xs);
+}
+
+.page-header h1 {
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-serif);
+    font-size: var(--text-3xl);
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.02em;
+}
+
+.page-header p {
+    margin: 0;
+    color: var(--muted-text);
+    font-size: var(--text-base);
+}
+
+.page-actions {
+    margin-bottom: var(--space-lg);
+}
+
+.event-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-md);
+}
+
+.event-card .eyebrow {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--muted-text);
+    text-transform: uppercase;
+    margin: 0 0 var(--space-xs);
+}
+
+.event-card h2 {
+    margin: 0 0 var(--space-xs);
+    font-family: var(--font-serif);
+    font-size: var(--text-lg);
+    font-weight: 500;
+    color: var(--text);
+}
+
+.event-date, .event-desc {
+    color: var(--muted-text);
+    font-size: var(--text-sm);
+    margin: 0 0 var(--space-xs);
+}
+
+.event-card .btn-secondary {
+    margin-top: var(--space-md);
+    width: 100%;
+    justify-content: center;
+}
+
+.page-link {
+    text-align: center;
+    margin-top: var(--space-lg);
+}
+
+.page-link a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    .page-content {
+        padding: var(--space-lg) var(--space-md);
+    }
+    .event-list {
+        grid-template-columns: 1fr;
+    }
+    .btn-primary {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .page-content {
+        padding: var(--space-md);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

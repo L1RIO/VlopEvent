@@ -1,0 +1,137 @@
+{% extends "sala_base.html" %}
+
+{% block title %}Visão geral - {{ room.name }}{% endblock %}
+{% block page_heading %}Visão geral{% endblock %}
+{% block page_description %}Acompanhe as informações principais do evento.{% endblock %}
+
+{% block content %}
+<section class="content-card">
+    <div class="section-heading">
+        <div>
+            <p class="eyebrow">SEU EVENTO</p>
+            <h2>{{ room.name }}</h2>
+        </div>
+        {% if room.event_date %}
+        <span class="date-badge">{{ room.event_date }}</span>
+        {% endif %}
+    </div>
+    <p>{{ room.description or "As informações e atualizações do evento serão compartilhadas aqui." }}</p>
+</section>
+
+{% if is_owner %}
+<section class="content-card convite-sala">
+    <h2>Convite da sala</h2>
+    <p>Compartilhe o link e o código com as pessoas convidadas.</p>
+
+    <div class="convite-dados">
+        <div class="dado">
+            <p class="dado-label">Link de acesso</p>
+            <div class="dado-valor">
+                <input id="link-convite" type="url" value="{{ invite_url }}" readonly>
+                <button type="button" class="btn-copiar" data-target="link-convite" title="Copiar link">Copiar</button>
+            </div>
+            <p class="dado-dica">Envie este link para os convidados acessarem a sala.</p>
+        </div>
+        <div class="dado">
+            <p class="dado-label">Código da sala</p>
+            <div class="dado-valor">
+                <input id="codigo-convite" type="text" value="{{ room.access_code }}" readonly>
+                <button type="button" class="btn-copiar" data-target="codigo-convite" title="Copiar código">Copiar</button>
+            </div>
+            <p class="dado-dica">Informe este código na entrada da sala (ou a senha, se configurada).</p>
+        </div>
+    </div>
+
+    <div class="convite-qr">
+        <img src="/salas/{{ room.id }}/qrcode" alt="QR Code do convite" class="qr-img">
+        <button type="button" class="btn-download-qr" title="Baixar QR Code">Baixar QR Code</button>
+        <p class="qr-legenda">Leia com a câmera do celular para abrir o link do evento</p>
+    </div>
+
+    <div class="convite-acoes">
+        <button type="button" class="btn-compartilhar" id="btn-compartilhar-convite">
+            <span aria-hidden="true"><i class="ph ph-share-network"></i></span> Compartilhar convite
+        </button>
+    </div>
+</section>
+{% endif %}
+
+<script>
+    (() => {
+        const linkInput = document.getElementById('link-convite');
+        const roomName = document.querySelector('.room-header h1')?.textContent || '';
+
+        document.querySelectorAll('.btn-copiar').forEach(button => {
+            button.addEventListener('click', () => {
+                const target = document.getElementById(button.dataset.target);
+                if (!target) return;
+                target.select();
+                try {
+                    document.execCommand('copy');
+                } catch (_) {
+                    navigator.clipboard.writeText(target.value);
+                }
+                const original = button.textContent;
+                button.textContent = 'Copiado';
+                setTimeout(() => { button.textContent = original; }, 1500);
+            });
+        });
+
+        const downloadBtn = document.querySelector('.btn-download-qr');
+        const qrImg = document.querySelector('.qr-img');
+        if (downloadBtn && qrImg) {
+            downloadBtn.addEventListener('click', () => {
+                const url = qrImg.src;
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `qr-convite-${{ room.id }}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            });
+        }
+
+        const shareBtn = document.getElementById('btn-compartilhar-convite');
+        if (shareBtn && linkInput) {
+            shareBtn.addEventListener('click', async () => {
+                const url = linkInput.value;
+                const text = roomName ? `${roomName} - ${url}` : url;
+                if (navigator.share) {
+                    try {
+                        await navigator.share({ title: roomName || 'Convite', text, url });
+                        return;
+                    } catch (_) {
+                        // fallback below
+                    }
+                }
+                try {
+                    await navigator.clipboard.writeText(url);
+                    const original = shareBtn.textContent;
+                    shareBtn.textContent = 'Link copiado';
+                    setTimeout(() => { shareBtn.textContent = original; }, 1500);
+                } catch (_) {
+                    linkInput.select();
+                    document.execCommand('copy');
+                }
+            });
+        }
+    })();
+</script>
+<section class="quick-links">
+    <a class="content-card quick-link" href="/salas/{{ room.id }}/memorias">
+        <span aria-hidden="true"><i class="ph ph-images"></i></span>
+        <strong>Memórias</strong>
+        <small>Compartilhe fotos do evento.</small>
+    </a>
+    <a class="content-card quick-link" href="/salas/{{ room.id }}/mensagens">
+        <span aria-hidden="true"><i class="ph ph-chat-circle"></i></span>
+        <strong>Mensagens</strong>
+        <small>Converse com os participantes.</small>
+    </a>
+    <a class="content-card quick-link" href="/salas/{{ room.id }}/convidados">
+        <span aria-hidden="true"><i class="ph ph-users"></i></span>
+        <strong>Participantes</strong>
+        <small>Veja quem está na sala.</small>
+    </a>
+</section>
+{% endblock %}

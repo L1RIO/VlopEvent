@@ -1,0 +1,105 @@
+{% set active_page = active_page if active_page is defined and active_page else request.url.path.rstrip("/").split("/")[-1] %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <title>{% block title %}Painel{% endblock %} | VlopEvent</title>
+    <link rel="stylesheet" href="/static/css/theme.css">
+    <link rel="stylesheet" href="/static/css/sala_base.css">
+    <link rel="stylesheet" href="/static/css/painel_base.css">
+    <link rel="stylesheet" href="/static/phosphor/style.css">
+    {% block stylesheets %}{% endblock %}
+    <script src="/static/js/theme.js" defer></script>
+    <script src="/static/js/icon-config.js" defer></script>
+    <script src="/static/js/icons.js" defer></script>
+</head>
+<body class="room-page {% block body_class %}{% endblock %}">
+    <div class="room-layout">
+        <aside class="room-sidebar" id="room-sidebar">
+            <a class="brand-link" href="/inicio" aria-label="VlopEvent">
+                <img class="brand-mark" src="/static/images/logo-vlpevent.png" alt="VlopEvent" aria-hidden="true">
+            </a>
+
+            <div class="sidebar-room">
+                <span>PAINEL</span>
+                <strong>Meu Painel</strong>
+            </div>
+
+            <nav class="room-nav" aria-label="Navegação principal">
+                <a href="/inicio" {% if active_page == "inicio" %}class="active" aria-current="page"{% endif %}>
+                    <i class="ph ph-house" aria-hidden="true"></i>
+                    Início
+                </a>
+                <a href="/meus_eventos" {% if active_page == "meus_eventos" %}class="active" aria-current="page"{% endif %}>
+                    <i class="ph ph-squares-four" aria-hidden="true"></i>
+                    Meus Eventos
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <form action="/logout" method="post" class="sidebar-logout-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="btn-logout" type="submit">
+                        <i class="ph ph-sign-out" aria-hidden="true"></i>
+                        Sair da plataforma
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <main class="room-main">
+            <header class="room-header">
+                <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Abrir menu lateral" aria-expanded="false" aria-controls="room-sidebar">
+                    <span aria-hidden="true"><i class="ph ph-list"></i></span>
+                </button>
+                <div class="header-account">
+                    <span class="header-account-name">{{ admin.username }}</span>
+                </div>
+            </header>
+
+            <div class="room-content">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    <script>
+        (() => {
+            const toggle = document.getElementById('sidebar-toggle');
+            const sidebar = document.getElementById('room-sidebar');
+            if (!toggle || !sidebar) return;
+
+            const closeSidebar = () => {
+                sidebar.classList.remove('open');
+                toggle.setAttribute('aria-expanded', 'false');
+            };
+
+            toggle.addEventListener('click', () => {
+                const isOpen = sidebar.classList.toggle('open');
+                toggle.setAttribute('aria-expanded', isOpen);
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+                    closeSidebar();
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (sidebar.classList.contains('open') &&
+                    !sidebar.contains(e.target) &&
+                    !toggle.contains(e.target)) {
+                    closeSidebar();
+                }
+            });
+
+            sidebar.querySelectorAll('.room-nav a').forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth <= 640) closeSidebar();
+                });
+            });
+        })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
